@@ -3,16 +3,27 @@ const fs = require("fs");
 const port = 8080;
 
 const server = http.createServer((req, res) => {
-  res.writeHead(200, { "content-type": "text/html" });
-  fs.readFile("index.html", (err, data) => {
-    if (err) {
-      res.writeHead("404");
-      res.write("Error: File Not Found");
-    } else {
-      res.write(data);
-    }
-    res.end();
-  });
+  if (req.url === "/") {
+    fs.readFile("index.html", (err, data) => {
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end(data);
+    });
+  } else if (req.url === "/about") {
+    fs.readFile("about.html", (err, data) => {
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end(data);
+    });
+  } else if (req.url === "/contact") {
+    fs.readFile("contact-me.html", (err, data) => {
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end(data);
+    });
+  } else {
+    fs.readFile("404.html", (err, data) => {
+      res.writeHead(404, { "content-type": "text/html" });
+      res.end(data);
+    });
+  }
 });
 
 server.listen(port, (err) => {
