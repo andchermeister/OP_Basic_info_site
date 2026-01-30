@@ -4,27 +4,27 @@ const port = 8080;
 
 const server = http.createServer((req, res) => {
   if (req.url === "/") {
-    fs.readFile("index.html", (err, data) => {
-      res.writeHead(200, { "content-type": "text/html" });
-      res.end(data);
-    });
+    serveFile(res, "index.html");
   } else if (req.url === "/about") {
-    fs.readFile("about.html", (err, data) => {
-      res.writeHead(200, { "content-type": "text/html" });
-      res.end(data);
-    });
-  } else if (req.url === "/contact") {
-    fs.readFile("contact-me.html", (err, data) => {
-      res.writeHead(200, { "content-type": "text/html" });
-      res.end(data);
-    });
+    serveFile(res, "about.html");
+  } else if (req.url === "/contact-me") {
+    serveFile(res, "contact-me.html");
   } else {
-    fs.readFile("404.html", (err, data) => {
-      res.writeHead(404, { "content-type": "text/html" });
-      res.end(data);
-    });
+    serveFile(res, "404.html", 404);
   }
 });
+
+function serveFile(res, filePath, statusCode = 200) {
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(500, { "content-type": "text/plain" });
+      res.end("500 - Internal Server Error");
+      return;
+    }
+    res.writeHead(statusCode, { "content-type": "text/html" });
+    res.end(data);
+  });
+}
 
 server.listen(port, (err) => {
   if (err) {
