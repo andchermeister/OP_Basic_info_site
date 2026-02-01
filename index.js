@@ -1,35 +1,23 @@
-const http = require("http");
-const fs = require("fs");
-const port = 8080;
+const express = require("express");
+const path = require("path");
+const app = express();
+const PORT = 8080;
 
-const server = http.createServer((req, res) => {
-  if (req.url === "/") {
-    serveFile(res, "index.html");
-  } else if (req.url === "/about") {
-    serveFile(res, "about.html");
-  } else if (req.url === "/contact-me") {
-    serveFile(res, "contact-me.html");
-  } else {
-    serveFile(res, "404.html", 404);
-  }
-});
+app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
+app.get("/about", (req, res) =>
+  res.sendFile(path.join(__dirname, "about.html")),
+);
+app.get("/contact-me", (req, res) =>
+  res.sendFile(path.join(__dirname, "contact-me.html")),
+);
+app.use((req, res) =>
+  res.status(404).sendFile(path.join(__dirname, "404.html")),
+);
 
-function serveFile(res, filePath, statusCode = 200) {
-  fs.readFile(filePath, (err, data) => {
-    if (err) {
-      res.writeHead(500, { "content-type": "text/plain" });
-      res.end("500 - Internal Server Error");
-      return;
-    }
-    res.writeHead(statusCode, { "content-type": "text/html" });
-    res.end(data);
-  });
-}
-
-server.listen(port, (err) => {
+app.listen(PORT, (err) => {
   if (err) {
     console.log("Something went wrong, ", err);
   } else {
-    console.log(`Server is running on http://localhost:${port}`);
+    console.log(`Server is running on http://localhost:${PORT}`);
   }
 });
